@@ -1,0 +1,10 @@
+package model;
+
+public enum TipoDeProblemas {
+    BAIXO_FATURAMENTO,
+    CUSTOS_ELEVADOS,
+    POUCOS_CLIENTES,
+    CONTROLE_ESTOQUE,
+    ORGANIZACAO_FINANCEIRA
+  
+}
