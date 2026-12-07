@@ -26,6 +26,9 @@ public class MenuPrincipal {
 
     // MENU PRINCIPAL
 
+    /**
+     * 
+     */
     public void executar() {
 
         int opcao;
@@ -38,7 +41,8 @@ public class MenuPrincipal {
 
             System.out.println("1 - Cadastrar comerciante");
             System.out.println("2 - Consultar cadastro");
-            System.out.println("3 - Buscar ajuda para meu negócio");
+            System.out.println("3 - Selecionar comerciante");
+            System.out.println("4 - Buscar ajuda para meu negócio");
             System.out.println("0 - Sair");
 
             opcao = EntradaDados.lerInteiro("Escolha uma opção:");
@@ -53,10 +57,14 @@ public class MenuPrincipal {
                     consultarCadastro();
                    
                     break;
-
                 case 3:
+                    selecionarComerciante();
+                    break;
+
+                case 4:
                     buscarAjuda();
                     break;
+                
 
                 case 0:
                     System.out.println("Sistema encerrado!");
@@ -89,9 +97,9 @@ public class MenuPrincipal {
         String nomeEstabelecimento = EntradaDados.lerTexto(
             "Nome do estabelecimento:"
         );
-
         String segmento = EntradaDados.lerTexto(
-            "Segmento do negócio:"
+            "Segmento do negócio (varejo ou servicos):"
+            
         );
 
         int tempo = EntradaDados.lerInteiro(
@@ -169,6 +177,9 @@ private Comerciante selecionarComerciante() {
         return null;
     }
 
+    System.out.println("Comerciante selecionado: " + selecionado.getNome());
+    selecionado.exibirCadastro();
+
     return selecionado;
 }
 
@@ -228,20 +239,58 @@ private Comerciante selecionarComerciante() {
                 return;
         }
 
-        // Recupera o estabelecimento do comerciante
+        // // Recupera o estabelecimento do comerciante
 
-        Estabelecimento estabelecimento =
-            comercianteAtual.getEstabelecimento();
+        // Estabelecimento estabelecimento =
+        //     comercianteAtual.getEstabelecimento();
 
-        // Solicita as orientações ao serviço
+        // // Solicita as orientações ao serviço
 
-        ArrayList<Orientacao> orientacoes =
-            orientacaoService.buscarOrientacoes(
-                problema,
-                estabelecimento
-            );
+        // ArrayList<Orientacao> orientacoes =
+        //     orientacaoService.buscarOrientacoes(
+        //         problema,
+        //         estabelecimento
+        //     );
 
-        // Exibe as orientações
+        // // Exibe as orientações
+
+// Recupera o estabelecimento do comerciante
+
+Estabelecimento estabelecimento =
+    comercianteAtual.getEstabelecimento();
+
+// TESTE PARA IDENTIFICAR O PROBLEMA
+
+System.out.println("Problema selecionado: " + problema);
+
+System.out.println("Segmento selecionado: " +
+    estabelecimento.getSegmento());
+
+// Solicita as orientações ao serviço
+
+ArrayList<Orientacao> orientacoes =
+    orientacaoService.buscarOrientacoes(
+        problema,
+        estabelecimento
+    );
+
+// Verifica quantas orientações foram encontradas
+
+System.out.println(
+    "Total de orientações: " + orientacoes.size()
+);
+
+// Exibe as orientações
+
+System.out.println("\n===== ORIENTAÇÕES PARA SEU NEGÓCIO =====");
+
+for (Orientacao orientacao : orientacoes) {
+
+    orientacao.exibirOrientacao();
+
+    System.out.println("--------------------------------");
+}
+
 
         System.out.println("\n===== ORIENTAÇÕES PARA SEU NEGÓCIO =====");
 

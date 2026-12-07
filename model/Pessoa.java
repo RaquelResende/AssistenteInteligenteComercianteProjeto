@@ -17,7 +17,7 @@ public class Pessoa {
     return email;
   }
 
-  public void exivirDados(){
+  public void exibirDados(){
     System.out.println("Nome: " + nome);
     System.out.println("Email: " + email);
 

@@ -23,8 +23,8 @@ public class Comerciante extends Pessoa{
   System.out.println("\nDADOS DO COMERCIANTE");
   System.out.print("ID: "+id);
 
- exivirDados();
-System.out.println("\n ===DADOS DO NEGÓCIO===");
+ exibirDados();
+ System.out.println("\n ===DADOS DO NEGÓCIO===");
 estabelecimento.exibirInformacoes();
 
  }

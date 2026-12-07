@@ -24,7 +24,7 @@ public class Estabelecimento {
 
   public void exibirInformacoes(){
     System.out.println("Estabelecimento: "+nome);
-    System.out.println("Sgmento: "+segmento);
+    System.out.println("Segmento: "+segmento);
     System.out.println("Tempo de funcionamento: "+tempoFuncionamento + "anos");
   }
   
