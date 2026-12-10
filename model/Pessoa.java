@@ -13,7 +13,7 @@ public class Pessoa {
     return nome;
   }
 
-  public String getEmil(){
+  public String getEmail(){
     return email;
   }
 
