@@ -2,6 +2,9 @@
 package console;
 
 import java.util.ArrayList;
+import model.Admin;
+import service.AutenticacaoService;
+import service.AdminService;
 import model.Comerciante;
 import model.Estabelecimento;
 import model.Orientacao;
@@ -12,6 +15,8 @@ import util.EntradaDados;
 
 public class MenuPrincipal {
 
+    private AutenticacaoService autenticacao;
+    private AdminService adminService;
     private ComercianteRepository repository;
     private OrientacaoService orientacaoService;
 
@@ -22,13 +27,101 @@ public class MenuPrincipal {
         repository = new ComercianteRepository();
 
         orientacaoService = new OrientacaoService();
+
+        Admin admin = new Admin(
+                1,
+                "Administrador",
+                "admin@comerciante.com",
+                "admin123");
+
+        autenticacao = new AutenticacaoService(admin);
+
+        adminService = new AdminService(
+                autenticacao,
+                repository);
     }
 
-    // MENU PRINCIPAL
+    // METODOS
 
-    /**
-     * 
-     */
+    private void alterarSegmento() {
+
+    System.out.println("\n=== ALTERAR SEGMENTO ===");
+
+    int id = EntradaDados.lerInteiro(
+        "Digite o ID do comerciante:"
+    );
+
+    String novoSegmento = EntradaDados.lerTexto(
+        "Digite o novo segmento:"
+    );
+
+    try {
+
+        adminService.alterarSegmento(id, novoSegmento);
+
+    } catch (SecurityException e) {
+
+        System.out.println(e.getMessage());
+
+    } catch (IllegalArgumentException e) {
+
+        System.out.println(e.getMessage());
+    }
+}
+
+    private void acessarAreaAdministrativa() {
+
+    System.out.println("\n=== LOGIN ADMINISTRATIVO ===");
+
+    String email = EntradaDados.lerTexto("Email:");
+
+    String senha = EntradaDados.lerTexto("Senha:");
+
+    if (autenticacao.login(email, senha)) {
+
+        System.out.println("\nAcesso autorizado!");
+
+        menuAdmin();
+
+    } else {
+
+        System.out.println("\nEmail ou senha incorretos!");
+    }
+}
+
+    // MENU ADMIN
+    private void menuAdmin() {
+
+    int opcao;
+
+    do {
+
+        System.out.println("\n===== ÁREA ADMINISTRATIVA =====");
+
+        System.out.println("1 - Alterar segmento");
+        System.out.println("0 - Sair da área administrativa");
+
+        opcao = EntradaDados.lerInteiro("Escolha uma opção:");
+
+        switch (opcao) {
+
+            case 1:
+                alterarSegmento();
+                break;
+
+            case 0:
+                autenticacao.logout();
+                System.out.println("Sessão encerrada!");
+                break;
+
+            default:
+                System.out.println("Opção inválida!");
+        }
+
+    } while (opcao != 0);
+}
+    // MENU PRINCIPAL
+        
     public void executar() {
 
         int opcao;
@@ -43,6 +136,7 @@ public class MenuPrincipal {
             System.out.println("2 - Consultar cadastro");
             System.out.println("3 - Selecionar comerciante");
             System.out.println("4 - Buscar ajuda para meu negócio");
+            System.out.println("5 - Área administrativa");
             System.out.println("0 - Sair");
 
             opcao = EntradaDados.lerInteiro("Escolha uma opção:");
@@ -55,7 +149,7 @@ public class MenuPrincipal {
 
                 case 2:
                     consultarCadastro();
-                   
+
                     break;
                 case 3:
                     selecionarComerciante();
@@ -64,7 +158,10 @@ public class MenuPrincipal {
                 case 4:
                     buscarAjuda();
                     break;
-                
+
+                case 5:
+                    acessarAreaAdministrativa();
+                    break;
 
                 case 0:
                     System.out.println("Sistema encerrado!");
@@ -83,42 +180,34 @@ public class MenuPrincipal {
 
         System.out.println("\n===== CADASTRO =====");
 
-   
         int id = repository.listarTodos().size() + 1;
 
         String nome = EntradaDados.lerTexto(
-            "Nome do comerciante:"
-        );
+                "Nome do comerciante:");
 
         String email = EntradaDados.lerTexto(
-            "E-mail:"
-        );
+                "E-mail:");
 
         String nomeEstabelecimento = EntradaDados.lerTexto(
-            "Nome do estabelecimento:"
-        );
+                "Nome do estabelecimento:");
         String segmento = EntradaDados.lerTexto(
-            "Segmento do negócio (varejo ou servicos):"
-            
+                "Segmento do negócio (varejo ou servicos):"
+
         );
 
         int tempo = EntradaDados.lerInteiro(
-            "Tempo de funcionamento em anos:"
-        );
+                "Tempo de funcionamento em anos:");
 
-        Estabelecimento estabelecimento =
-            new Estabelecimento(
+        Estabelecimento estabelecimento = new Estabelecimento(
                 nomeEstabelecimento,
                 segmento,
-                tempo
-            );
+                tempo);
 
         Comerciante novoComerciante = new Comerciante(
-            id,
-            nome,
-            email,
-            estabelecimento
-        );
+                id,
+                nome,
+                email,
+                estabelecimento);
 
         repository.adicionar(novoComerciante);
         comercianteAtual = novoComerciante;
@@ -127,70 +216,64 @@ public class MenuPrincipal {
     // CONSULTAR CADASTRO
 
     private void consultarCadastro() {
-         ArrayList<Comerciante> comerciantes =
-        repository.listarTodos();
+        ArrayList<Comerciante> comerciantes = repository.listarTodos();
 
-     if (comerciantes.isEmpty()) {
+        if (comerciantes.isEmpty()) {
 
-        System.out.println("Nenhum comerciante cadastrado!");
+            System.out.println("Nenhum comerciante cadastrado!");
 
-        return;
+            return;
+        }
+
+        System.out.println("\n===== COMERCIANTES CADASTRADOS =====");
+
+        for (Comerciante comerciante : comerciantes) {
+
+            comerciante.exibirCadastro();
+
+            System.out.println("-----------------------------");
+        }
     }
 
-    System.out.println("\n===== COMERCIANTES CADASTRADOS =====");
+    private Comerciante selecionarComerciante() {
 
-    for (Comerciante comerciante : comerciantes) {
+        ArrayList<Comerciante> comerciantes = repository.listarTodos();
 
-        comerciante.exibirCadastro();
+        if (comerciantes.isEmpty()) {
+            System.out.println("Nenhum comerciante cadastrado!");
+            return null;
+        }
 
-        System.out.println("-----------------------------");
+        System.out.println("\n===== SELECIONE O COMERCIANTE =====");
+
+        for (Comerciante comerciante : comerciantes) {
+
+            System.out.println(
+                    comerciante.getId() + " - " +
+                            comerciante.getNome());
+        }
+
+        int id = EntradaDados.lerInteiro(
+                "Digite o ID do comerciante:");
+
+        Comerciante selecionado = repository.buscarPorId(id);
+
+        if (selecionado == null) {
+            System.out.println("Comerciante não encontrado!");
+            return null;
+        }
+
+        System.out.println("Comerciante selecionado: " + selecionado.getNome());
+        selecionado.exibirCadastro();
+
+        return selecionado;
     }
-}
-private Comerciante selecionarComerciante() {
-
-    ArrayList<Comerciante> comerciantes =
-        repository.listarTodos();
-
-    if (comerciantes.isEmpty()) {
-        System.out.println("Nenhum comerciante cadastrado!");
-        return null;
-    }
-
-    System.out.println("\n===== SELECIONE O COMERCIANTE =====");
-
-    for (Comerciante comerciante : comerciantes) {
-
-        System.out.println(
-            comerciante.getId() + " - " +
-            comerciante.getNome()
-        );
-    }
-
-    int id = EntradaDados.lerInteiro(
-        "Digite o ID do comerciante:"
-    );
-
-    Comerciante selecionado = repository.buscarPorId(id);
-
-    if (selecionado == null) {
-        System.out.println("Comerciante não encontrado!");
-        return null;
-    }
-
-    System.out.println("Comerciante selecionado: " + selecionado.getNome());
-    selecionado.exibirCadastro();
-
-    return selecionado;
-}
-
-
-
 
     // BUSCAR ORIENTAÇÕES
 
     private void buscarAjuda() {
 
-            comercianteAtual = selecionarComerciante();
+        comercianteAtual = selecionarComerciante();
         if (comercianteAtual == null) {
 
             return;
@@ -205,8 +288,7 @@ private Comerciante selecionarComerciante() {
         System.out.println("5 - Organização financeira");
 
         int opcao = EntradaDados.lerInteiro(
-            "Escolha seu problema:"
-        );
+                "Escolha seu problema:");
 
         TipoDeProblemas problema;
 
@@ -242,55 +324,50 @@ private Comerciante selecionarComerciante() {
         // // Recupera o estabelecimento do comerciante
 
         // Estabelecimento estabelecimento =
-        //     comercianteAtual.getEstabelecimento();
+        // comercianteAtual.getEstabelecimento();
 
         // // Solicita as orientações ao serviço
 
         // ArrayList<Orientacao> orientacoes =
-        //     orientacaoService.buscarOrientacoes(
-        //         problema,
-        //         estabelecimento
-        //     );
+        // orientacaoService.buscarOrientacoes(
+        // problema,
+        // estabelecimento
+        // );
 
         // // Exibe as orientações
 
-// Recupera o estabelecimento do comerciante
+        // Recupera o estabelecimento do comerciante
 
-Estabelecimento estabelecimento =
-    comercianteAtual.getEstabelecimento();
+        Estabelecimento estabelecimento = comercianteAtual.getEstabelecimento();
 
-// TESTE PARA IDENTIFICAR O PROBLEMA
+        // TESTE PARA IDENTIFICAR O PROBLEMA
 
-System.out.println("Problema selecionado: " + problema);
+        System.out.println("Problema selecionado: " + problema);
 
-System.out.println("Segmento selecionado: " +
-    estabelecimento.getSegmento());
+        System.out.println("Segmento selecionado: " +
+                estabelecimento.getSegmento());
 
-// Solicita as orientações ao serviço
+        // Solicita as orientações ao serviço
 
-ArrayList<Orientacao> orientacoes =
-    orientacaoService.buscarOrientacoes(
-        problema,
-        estabelecimento
-    );
+        ArrayList<Orientacao> orientacoes = orientacaoService.buscarOrientacoes(
+                problema,
+                estabelecimento);
 
-// Verifica quantas orientações foram encontradas
+        // Verifica quantas orientações foram encontradas
 
-System.out.println(
-    "Total de orientações: " + orientacoes.size()
-);
+        System.out.println(
+                "Total de orientações: " + orientacoes.size());
 
-// Exibe as orientações
+        // Exibe as orientações
 
-System.out.println("\n===== ORIENTAÇÕES PARA SEU NEGÓCIO =====");
+        System.out.println("\n===== ORIENTAÇÕES PARA SEU NEGÓCIO =====");
 
-for (Orientacao orientacao : orientacoes) {
+        for (Orientacao orientacao : orientacoes) {
 
-    orientacao.exibirOrientacao();
+            orientacao.exibirOrientacao();
 
-    System.out.println("--------------------------------");
-}
-
+            System.out.println("--------------------------------");
+        }
 
         System.out.println("\n===== ORIENTAÇÕES PARA SEU NEGÓCIO =====");
 
