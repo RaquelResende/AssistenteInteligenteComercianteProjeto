@@ -4,6 +4,7 @@ import model.Comerciante;
 
 public class ComercianteRepository {
 
+// criando uma lista para armazenar os comerciantes cadastrados(ela começa vazia)
   private ArrayList<Comerciante> comerciantes;
   public ComercianteRepository(){
    comerciantes = new ArrayList<>();
@@ -25,7 +26,8 @@ public Comerciante buscarPorId(int id){
 //retorna os comerciantes cadastrados
 public ArrayList<Comerciante> listarTodos(){
 
-  return comerciantes;  
+ new ArrayList<>(comerciantes); // dessa forma, evitamos que a lista original seja modificada fora do repositório
+  return comerciantes;
 
 }
 

@@ -69,25 +69,70 @@ public class MenuPrincipal {
     }
 }
 
-    private void acessarAreaAdministrativa() {
+//     private void acessarAreaAdministrativa() {
+
+//     System.out.println("\n=== LOGIN ADMINISTRATIVO ===");
+
+//     String email = EntradaDados.lerTexto("Email:");
+
+//     String senha = EntradaDados.lerTexto("Senha:");
+
+//     if (autenticacao.login(email, senha)) {
+
+//         System.out.println("\nAcesso autorizado!");
+
+//         menuAdmin();
+
+//     } else {
+
+//         System.out.println("\nEmail ou senha incorretos!");
+//     }
+// }
+
+private void acessarAreaAdministrativa() {
 
     System.out.println("\n=== LOGIN ADMINISTRATIVO ===");
 
+    // Solicita o ID do administrador.
+    int id = EntradaDados.lerInteiro("ID:");
+
+    // Solicita o email.
     String email = EntradaDados.lerTexto("Email:");
 
+    // Solicita a senha.
     String senha = EntradaDados.lerTexto("Senha:");
 
-    if (autenticacao.login(email, senha)) {
+    // PRIMEIRA ETAPA:
+    // Verifica ID, email e senha.
+    if (autenticacao.login(id, email, senha)) {
 
-        System.out.println("\nAcesso autorizado!");
+        System.out.println("\nPrimeira etapa aprovada!");
 
-        menuAdmin();
+        // Solicita o código gerado pelo AutenticacaoService.
+        String codigo = EntradaDados.lerTexto(
+                "Digite o código de verificação:"
+        );
+
+        // SEGUNDA ETAPA:
+        // Valida o código.
+        if (autenticacao.validarCodigo(codigo)) {
+
+            System.out.println("\nAcesso autorizado!");
+
+            // Abre o menu administrativo.
+            menuAdmin();
+
+        } else {
+
+            System.out.println("\nCódigo incorreto!");
+        }
 
     } else {
 
-        System.out.println("\nEmail ou senha incorretos!");
+        System.out.println("\nID, email ou senha incorretos!");
     }
 }
+
 
     // MENU ADMIN
     private void menuAdmin() {

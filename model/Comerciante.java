@@ -28,4 +28,9 @@ public class Comerciante extends Pessoa{
 estabelecimento.exibirInformacoes();
 
  }
+
+ @Override
+ public String toString(){
+  return "ID: %d | Nome: %s | Email: %s | Estabelecimento: %s" .formatted(id,getNome(),getEmail(),estabelecimento.getNome());
+ }
 }
